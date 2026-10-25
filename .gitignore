@@ -3,7 +3,6 @@
 /public/storage
 /public/certificate
 /vendor
-.env
 .env.backup
 .phpunit.result.cache
 Homestead.json
@@ -18,3 +17,4 @@ phpcs.xml
 modules_statuses.json
 code-generator
 /.composer/
+config.bat
