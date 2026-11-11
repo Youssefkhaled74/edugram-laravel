@@ -951,34 +951,29 @@ class OnlineQuizController extends Controller
             if (saasPlanCheck('quiz', $online_exam->totalQuestions())) {
                 return response()->json([
                     'success' => 'You have no permission to add more quiz',
-                    'totalQus' => $online_exam->total_marks,
-                    'totalMarks' => $online_exam->total_questions,
+                    'totalQus' => $online_exam->total_questions,
+                    'totalMarks' => $online_exam->total_marks,
                 ], 200);
             }
-            OnlineExamQuestionAssign::where('online_exam_id', $request->online_exam_id)->delete();
-
-            if (isset($request->questions)) {
-                foreach ($request->questions as $question) {
-                    $assign = new OnlineExamQuestionAssign();
-                    $assign->online_exam_id = $request->online_exam_id;
-                    $assign->question_bank_id = $question;
-                    $assign->save();
+            [$totalQus, $totalMarks] = DB::transaction(function () use ($request, $online_exam) {
+                OnlineExamQuestionAssign::where('online_exam_id', $online_exam->id)->delete();
+                foreach ((array) $request->input('questions', []) as $question) {
+                    OnlineExamQuestionAssign::create([
+                        'online_exam_id' => $online_exam->id,
+                        'question_bank_id' => $question,
+                    ]);
                 }
 
-                $totalMarks = $online_exam->total_marks = $online_exam->totalMarks() ?? 0;
-                $totalQus = $online_exam->total_questions = $online_exam->totalQuestions() ?? 0;
+                $online_exam->total_questions = $online_exam->totalQuestions();
+                $online_exam->total_marks = $online_exam->totalMarks();
                 $online_exam->save();
-                return response()->json([
-                    'success' => 'Operation successful',
-                    'totalQus' => $totalQus,
-                    'totalMarks' => $totalMarks,
-                ], 200);
-            }
 
+                return [$online_exam->total_questions, $online_exam->total_marks];
+            });
             return response()->json([
                 'success' => 'Operation successful',
-                'totalQus' => 0,
-                'totalMarks' => 0,
+                'totalQus' => $totalQus,
+                'totalMarks' => $totalMarks,
             ], 200);
 
         } catch (Exception $e) {

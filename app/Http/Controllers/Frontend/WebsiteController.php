@@ -645,7 +645,7 @@ class WebsiteController extends Controller
                         if (!empty($unlock_days) || !empty($unlock_date)) {
 
                             if (!empty($unlock_date)) {
-                                if (strtotime($unlock_date) == strtotime($today)) {
+                                if (strtotime($unlock_date) <= strtotime($today)) {
                                     $show = true;
                                 }
                             }
