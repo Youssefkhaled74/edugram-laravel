@@ -6,62 +6,15 @@ let table = $('#lms_table').DataTable(dataTableOptions);
 
 
 
+let assignmentSaving = false;
+let pendingQuestionIds = null;
+
 $(document).on("click", ".selectAllQuiz", function () {
-    let totalQuestions = $("#totalQuestions");
-    let totalMarks = $("#totalMarks");
-
-    let online_exam_id = $("#online_exam_id").val();
-    let ques_assign = $(".ques_assign").val();
-    let token = $(".csrf_token").val();
-    let selectedQus = [];
-
-    if ($(".selectAllQuiz").is(":checked") == true) {
-        table
-            .rows()
-            .nodes()
-            .to$()
-            .find('input[type="checkbox"].question')
-            .each(function () {
-                $(this).prop("checked", true);
-            });
-    } else {
-        table
-            .rows()
-            .nodes()
-            .to$()
-            .find('input[type="checkbox"].question')
-            .each(function () {
-                $(this).prop("checked", false);
-            });
-    }
-
-    table
-        .rows()
-        .nodes()
-        .to$()
-        .find('input[type="checkbox"].question')
-        .each(function () {
-            if ($(this).is(":checked") == true) {
-                selectedQus.push($(this).val());
-            }
-        });
-    console.log("question : " + selectedQus);
-    $.ajax({
-        type: "POST", url: ques_assign, data: {
-            _token: token, online_exam_id: online_exam_id, questions: selectedQus,
-        }, success: function (data) {
-            console.log("test");
-            totalQuestions.html(data.totalQus);
-            totalMarks.html(data.totalMarks);
-            toastr.success("Successfully Assign", "Success");
-        }, error: function (data) {
-            console.log("error");
-            toastr.error("Something went wrong!", "Error Alert");
-            location.reload();
-        },
-    });
+    table.rows().nodes().to$().find('input[type="checkbox"].question')
+        .prop("checked", this.checked);
+    assignQuiz();
 });
-//
+
 $(document).on("click", ".question", function () {
     assignQuiz();
 });
@@ -83,46 +36,42 @@ function check_losing_focus() {
 }
 
 function assignQuiz() {
-    let totalQuestions = $("#totalQuestions");
-    let totalMarks = $("#totalMarks");
+    const checkboxes = table.rows().nodes().to$().find('input[type="checkbox"].question');
+    pendingQuestionIds = checkboxes.filter(":checked").map(function () {
+        return this.value;
+    }).get();
+    $("#questionSelectAll").prop("checked", checkboxes.length > 0 && pendingQuestionIds.length === checkboxes.length);
+    savePendingQuestions();
+}
 
-    let online_exam_id = $("#online_exam_id").val();
-    let ques_assign = $(".ques_assign").val();
-    let token = $(".csrf_token").val();
-    let selectedQus = [];
+function savePendingQuestions() {
+    if (assignmentSaving || pendingQuestionIds === null) return;
 
-    //todo check only question
-    table
-        .rows()
-        .nodes()
-        .to$()
-        .find('input[type="checkbox"].question')
-        .each(function () {
-            if ($(this).is(":checked") == true) {
-                selectedQus.push($(this).val());
-            }
-        });
-
-    console.log(selectedQus);
-
-    if (!$(this).is(":checked")) {
-        $("#questionSelectAll").prop("checked", false);
-    }
+    const selectedQus = pendingQuestionIds;
+    pendingQuestionIds = null;
+    assignmentSaving = true;
     $.ajax({
-        type: "POST", url: ques_assign, data: {
-            _token: token, online_exam_id: online_exam_id, questions: selectedQus,
+        type: "POST", url: $(".ques_assign").val(), data: {
+            _token: $(".csrf_token").val(),
+            online_exam_id: $("#online_exam_id").val(),
+            questions: selectedQus,
         }, success: function (data) {
-            totalQuestions.html(data.totalQus);
-            totalMarks.html(data.totalMarks);
-            // console.log(data.success);
             if (data.success === "Operation successful") {
-                toastr.success("Successfully Assign", "Success");
+                $("#totalQuestions").text(data.totalQus);
+                $("#totalMarks").text(data.totalMarks);
+                if (pendingQuestionIds === null) toastr.success("Successfully Assign", "Success");
             } else {
                 toastr.error(data.success, "Warning");
+                pendingQuestionIds = null;
+                location.reload();
             }
-        }, error: function (data) {
+        }, error: function () {
             toastr.error("Something went wrong!", "Error Alert");
+            pendingQuestionIds = null;
             location.reload();
+        }, complete: function () {
+            assignmentSaving = false;
+            savePendingQuestions();
         },
     });
 }

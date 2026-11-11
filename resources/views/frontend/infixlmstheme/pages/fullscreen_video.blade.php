@@ -644,6 +644,11 @@
                 </div>
             @else
                 <div class="quiz_questions_wrapper w-100 mt_70 ms-5 me-5">
+                    @if (count($questions) === 0)
+                        <div class="quiz_test_header text-center">
+                            <h3>{{ __('quiz.No questions assigned to this quiz') }}</h3>
+                        </div>
+                    @else
                     <!-- quiz_test_header  -->
 
                     @if ($alreadyJoin != 0 && $lesson->lessonQuiz->multiple_attend == 0)
@@ -897,12 +902,15 @@ if ($assign->questionBank->shuffle==1){
                             </div>
                         </form>
                     @endif
+                    @endif
                 </div>
 
 
 
-                @include(theme('partials._quiz_submit_confirm_modal'))
-                @include(theme('partials._quiz_start_confirm_modal'))
+                @if (count($questions) > 0)
+                    @include(theme('partials._quiz_submit_confirm_modal'))
+                    @include(theme('partials._quiz_start_confirm_modal'))
+                @endif
             @endif
 
         @elseif($lesson->is_assignment == 1)
@@ -2092,10 +2100,12 @@ if ($assign->questionBank->shuffle==1){
     <script src="{{ asset('public/frontend/infixlmstheme/js/class_details.js') }}"></script>
     <script src="{{ asset('public/frontend/infixlmstheme/js/full_screen_video.js') }}"></script>
     @if ($lesson->is_quiz == 1)
-        @if (!$result)
+        @if (!$result && count($questions) > 0)
             <script src="{{ asset('public/frontend/infixlmstheme/js/quiz_start.js') }}"></script>
         @endif
-        @include(theme('partials._quiz_exp_script'))
+        @if (count($questions) > 0)
+            @include(theme('partials._quiz_exp_script'))
+        @endif
     @endif
 
     <script>
