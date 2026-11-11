@@ -21,6 +21,7 @@ return [
     'Randomise Questions' => 'توزيع الأسئلة عشوائيًا',
     'Quiz Setup' => 'إعداد الاختبار',
     'Question List' => 'قائمة الأسئلة',
+    'No questions assigned to this quiz' => 'لم تتم إضافة أسئلة إلى هذا الاختبار بعد.',
     'Quiz Report' => 'تقرير الاختبار',
     'Time' => 'الوقت',
     'Search' => 'بحث',

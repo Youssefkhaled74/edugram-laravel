@@ -21,6 +21,7 @@ return [
     'Randomise Questions' => 'Randomise Questions',
     'Quiz Setup' => 'Quiz Setup',
     'Question List' => 'Question List',
+    'No questions assigned to this quiz' => 'No questions have been assigned to this quiz yet.',
     'Quiz Report' => 'Quiz Report',
     'Time' => 'Time',
     'Search' => 'Search',
